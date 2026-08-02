@@ -14,18 +14,39 @@ export function markdownToDeck(markdown) {
     .map((section) => section.trim())
     .filter(Boolean);
 
+  if (sections.length === 0) {
+    throw new TypeError(
+      "No slide content found in Markdown input. Ensure there is content between '---' separators."
+    );
+  }
+
   const slides = sections.map((section, index) => {
     const lines = section.split(/\r?\n/).map((line) => line.trimEnd());
-    const headingIndex = lines.findIndex((line) => /^#{1,6}\s+/.test(line));
+
+    let inFence = false;
+    const isFenceLine = (line) => /^\s*(```|~~~)/.test(line);
+    const fenceFlags = lines.map((line) => {
+      if (isFenceLine(line)) {
+        inFence = !inFence;
+        return true;
+      }
+      return inFence;
+    });
+
+    const headingIndex = lines.findIndex((line, i) => !fenceFlags[i] && /^#{1,6}\s+/.test(line));
     const title = headingIndex >= 0
       ? cleanHeading(lines[headingIndex] ?? "")
       : `Slide ${index + 1}`;
     const bullets = lines
-      .filter((line) => /^[-*+]\s+/.test(line.trim()))
+      .filter((line, i) => !fenceFlags[i] && /^[-*+]\s+/.test(line.trim()))
       .map((line) => line.trim().replace(/^[-*+]\s+/, ""));
     const prose = lines
-      .filter((line, lineIndex) => lineIndex !== headingIndex)
-      .filter((line) => line.trim() && !/^[-*+]\s+/.test(line.trim()) && !/^<!--/.test(line.trim()))
+      .filter((line, lineIndex) => {
+        if (lineIndex === headingIndex) return false;
+        if (fenceFlags[lineIndex]) return true;
+        const trimmed = line.trim();
+        return trimmed && !/^[-*+]\s+/.test(trimmed) && !/^<!--/.test(trimmed);
+      })
       .join("\n")
       .trim();
     const notesMatch = section.match(/<!--\s*notes:\s*([\s\S]*?)-->/i);

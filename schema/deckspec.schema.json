@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codetea-ping999/keynote-agent-studio/schema/deckspec.schema.json",
+  "title": "DeckSpec",
+  "description": "Intermediate representation consumed by Keynote Agent Studio to render a Keynote presentation. Derived from src/deck-schema.js.",
+  "type": "object",
+  "required": ["title", "slides"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "DeckSpec format version. Only \"1.0\" is currently supported; omitting it also defaults to \"1.0\"."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Presentation title."
+    },
+    "theme": {
+      "type": "string",
+      "minLength": 1,
+      "default": "White",
+      "description": "Keynote theme name. Must match a theme installed in the local Keynote application (see `keynote-agent list-themes`)."
+    },
+    "locale": {
+      "type": "string",
+      "minLength": 1,
+      "default": "ja-JP",
+      "description": "Locale identifier, currently informational only."
+    },
+    "slides": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/slide" }
+    }
+  },
+  "$defs": {
+    "slide": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique slide identifier."
+        },
+        "layout": {
+          "type": "string",
+          "enum": ["title", "title-body", "section", "blank"],
+          "default": "title-body",
+          "description": "Slide layout, mapped to a Keynote master slide."
+        },
+        "title": {
+          "type": "string",
+          "default": "",
+          "description": "Slide title text. May be an empty string."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Optional subtitle/body prose, used when no bullets are present."
+        },
+        "bullets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Bullet point strings for the slide body."
+        },
+        "speakerNotes": {
+          "type": "string",
+          "description": "Optional speaker notes text."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh issue create --title 'Missing error handling in CLI' --body 'The CLI doesn'\\\\''t catch errors from `loadDeck\\(\\)` or `renderKeynote\\(\\)`, causing unhandled exceptions that crash ungracefully. *)",
+      "Bash(gh issue create --title 'AppleScript errors not surfaced' --body 'The `execFileSync\\(\\)` in keynote-renderer.js runs osascript but doesn'\\\\''t capture stderr or validate that the script succeeded. AppleScript errors are silent. *)",
+      "Bash(gh issue create --title 'No file existence validation' --body 'The `readFileSync\\(\\)` in load-deck.js is called without checking if the file exists first, resulting in a cryptic error if the file is not found. *)",
+      "Bash(gh issue create --title 'JSON parse errors not caught' --body 'The `JSON.parse\\(\\)` in load-deck.js can throw a `SyntaxError` if the JSON is malformed, but there'\\\\''s no error handling. *)",
+      "Bash(gh issue create --title 'Hardcoded theme may not exist on all systems' --body 'Theme defaults to '\\\\''White'\\\\'' which may not be available on all Keynote installations or language versions. *)",
+      "Bash(gh issue create --title 'No validation that PDF export succeeded' --body 'The code doesn'\\\\''t verify that the PDF file was actually created or that the export command succeeded. *)",
+      "Bash(gh issue create --title 'Markdown edge case handling' --body 'Markdown sections split by `---` could result in empty sections or edge cases not properly handled. *)",
+      "Bash(gh issue create --title 'Output directory creation not documented' --body 'Examples reference `./out/demo.key` but don'\\\\''t mention that the directory must exist or be created. *)",
+      "Bash(gh issue create --title 'Insufficient test coverage for error cases' --body 'Tests cover happy paths but lack tests for: *)",
+      "Bash(gh issue create --title 'Add support for multiple themes' --body 'Currently only supports a single hardcoded theme. Would be useful to detect available themes or provide a list. *)",
+      "Bash(gh issue create --title 'Add JSON schema documentation' --body 'The README has Markdown format documented but no schema documentation for JSON DeckSpec format. *)",
+      "Bash(gh issue *)",
+      "Bash(node -e ' *)",
+      "Bash(git -C /Users/toyoharukohyama/Documents/keynote-agent-studio log --follow --oneline -- test/deck-schema.test.js)"
+    ]
+  }
+}

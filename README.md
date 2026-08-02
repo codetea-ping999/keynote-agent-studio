@@ -34,6 +34,9 @@ npm run check
 npm run inspect:demo
 ```
 
+`DeckSpec`のフィールド定義は[`docs/deckspec.md`](docs/deckspec.md)（および
+[`schema/deckspec.schema.json`](schema/deckspec.schema.json)）を参照してください。
+
 ## KeynoteとPDFを生成
 
 ```bash
@@ -66,9 +69,20 @@ npm run dev -- render examples/demo.md \
 <!-- notes: 発表者ノート -->
 ```
 
+## 出力ファイルとテーマ
+
+- 出力先（`--output`/`--pdf`）のディレクトリが存在しない場合は自動的に作成されます。あらかじめ`mkdir`する必要はありません。
+- Keynoteテーマ名は環境依存です。初期値は`White`です。`render`コマンドの`--theme <name>`で上書きできます。
+- インストール済みのテーマ名は `keynote-agent list-themes` で確認できます。指定したテーマが見つからない場合は、利用可能なテーマ一覧を含むエラーで停止します。
+- マスタースライドのインデックス（先頭/2番目など）はテーマごとに意味が異なる場合があります。テーマを切り替えた際はレイアウトを目視確認してください（v1.1以降で名前ベースのマッピングに改善予定）。
+
+## Markdownの既知の制約
+
+- `---`は「スライド区切り」「水平線」「setext形式の見出し（`##`の代わりに`---`で下線を引く記法）」のいずれにも解釈されうるため、区切り以外の用途では`---`を避け、見出しは`#`〜`######`のATX形式を使ってください。
+- YAML frontmatter（先頭の`---`〜`---`ブロック）はスライド区切りとして解釈され、意図しないスライドが生成されます。frontmatterは現状サポートしていません。
+
 ## 現在の制約
 
-- Keynoteテーマ名は環境依存です。初期値は`White`です。
 - MVPでは基本レイアウトのみを扱います。
 - 画像、表、グラフ、Visual QA、MCP Serverはロードマップ項目です。
 - KeynoteのAppleScript辞書はバージョンにより差があるため、実機テストを継続します。

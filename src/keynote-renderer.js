@@ -1,8 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { buildAppleScript } from "./applescript.js";
+import { isThemeAvailable, listInstalledThemes } from "./theme-registry.js";
+
+const APPLESCRIPT_TIMEOUT_MS = 120_000;
+
+// Test seam: allows test/keynote-renderer.test.js to substitute execFileSync
+// without a real osascript/Keynote dependency (Node core module exports can't be mocked).
+export const _internals = { execFileSync };
 
 function assertMacOS() {
   if (process.platform !== "darwin") {
@@ -12,6 +19,12 @@ function assertMacOS() {
 
 export function renderKeynote(deck, options) {
   assertMacOS();
+
+  if (!isThemeAvailable(deck.theme)) {
+    const available = listInstalledThemes().join(", ");
+    throw new Error(`Theme "${deck.theme}" not found. Available themes: ${available}`);
+  }
+
   const outputPath = resolve(options.outputPath);
   const pdfPath = options.pdfPath ? resolve(options.pdfPath) : undefined;
   mkdirSync(dirname(outputPath), { recursive: true });
@@ -23,8 +36,27 @@ export function renderKeynote(deck, options) {
 
   try {
     writeFileSync(scriptPath, script, "utf8");
-    execFileSync("osascript", [scriptPath], { stdio: "inherit" });
+    try {
+      _internals.execFileSync("osascript", [scriptPath], {
+        stdio: ["ignore", "pipe", "pipe"],
+        timeout: APPLESCRIPT_TIMEOUT_MS,
+        killSignal: "SIGKILL"
+      });
+    } catch (error) {
+      const stderrText = error.stderr?.toString().trim() || "";
+      const message = stderrText
+        ? `Keynote automation failed: ${stderrText}`
+        : `Keynote automation failed (osascript exited with code ${error.status})`;
+      throw new Error(message, { cause: error });
+    }
   } finally {
     rmSync(temporaryDirectory, { recursive: true, force: true });
+  }
+
+  if (!existsSync(outputPath)) {
+    throw new Error(`Keynote did not produce the expected output file: ${outputPath}`);
+  }
+  if (pdfPath && (!existsSync(pdfPath) || statSync(pdfPath).size === 0)) {
+    throw new Error(`PDF export failed: expected file not found or empty at ${pdfPath}`);
   }
 }
