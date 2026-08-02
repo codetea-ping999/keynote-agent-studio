@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "title": "Keynote Agent Studio",
+  "theme": "White",
+  "locale": "ja-JP",
+  "slides": [
+    {
+      "id": "slide-001",
+      "layout": "title",
+      "title": "Keynote Agent Studio",
+      "subtitle": "Deterministic presentation automation"
+    },
+    {
+      "id": "slide-002",
+      "layout": "title-body",
+      "title": "MVP",
+      "bullets": [
+        "DeckSpec schema",
+        "Markdown and JSON input",
+        "Keynote and PDF output"
+      ]
+    }
+  ]
+}

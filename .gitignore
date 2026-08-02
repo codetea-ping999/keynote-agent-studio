@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+coverage/
+.DS_Store
+*.key
+*.pdf
+*.png
+*.jpg
+*.jpeg
+.env
