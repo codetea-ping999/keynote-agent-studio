@@ -22,7 +22,11 @@ export function renderKeynote(deck, options) {
 
   if (!isThemeAvailable(deck.theme)) {
     const available = listInstalledThemes().join(", ");
-    throw new Error(`Theme "${deck.theme}" not found. Available themes: ${available}`);
+    throw new Error(
+      `Theme "${deck.theme}" not found. Keynote theme names are localized to your system ` +
+      `language, so the default "White" may not exist. Run "keynote-agent list-themes" to see ` +
+      `installed themes, then pass e.g. --theme "<name>". Available themes: ${available}`
+    );
   }
 
   const outputPath = resolve(options.outputPath);
