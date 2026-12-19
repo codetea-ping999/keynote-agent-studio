@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/*.js && node --test",
+    "check": "node scripts/check-syntax.js && node --test",
     "render:demo": "node src/cli.js render examples/demo.md --output ./out/demo.key --pdf ./out/demo.pdf",
     "inspect:demo": "node src/cli.js inspect examples/demo.md"
   },
